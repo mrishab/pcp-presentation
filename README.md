@@ -2,7 +2,7 @@
 
 Reveal.js presentation for COMP382 on the Post Correspondence Problem.
 
-[View Live Site](https://mrishab.github.io/COMP382-Assignment3/)
+[View Live Site](https://mrishab.github.io/pcp-presentation/)
 
 ## Work Distribution
 
