@@ -26,16 +26,19 @@ jobs:
             url="$1"
             num="${url##*/}"
             [ "$(gh pr view "$url" --json state --jq .state)" = "OPEN" ] || return 0
-            if gh pr merge "$MERGE_METHOD" "$url" >/dev/null 2>&1; then
+            echo "== $url"
+            if gh pr merge "$MERGE_METHOD" "$url" 2>&1 | tail -3; then
               echo "merged $url"
               return 0
             fi
-            gh api -X PUT "repos/$GH_REPO/pulls/$num/update-branch" >/dev/null 2>&1 || true
+            echo "-- branch is behind base, updating branch"
+            gh api -X PUT "repos/$GH_REPO/pulls/$num/update-branch" 2>&1 | head -c 300 || true
+            echo
             sleep 10
-            if gh pr merge "$MERGE_METHOD" "$url" >/dev/null 2>&1; then
+            if gh pr merge "$MERGE_METHOD" "$url" 2>&1 | tail -3; then
               echo "merged $url after branch update"
             else
-              echo "not mergeable yet: $url"
+              echo "STILL NOT MERGEABLE: $url"
             fi
           }
           if [ -n "$PR_URL" ]; then
